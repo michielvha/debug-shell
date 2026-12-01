@@ -89,7 +89,7 @@ jobs:
 
       - name: Publish Helm Chart to OCI
         id: helm-publish
-        uses: michielvha/helm-oci-publish-action@922e3ba68b68a1d6e183e50cfb4879294ff781f7 # v0.1.5
+        uses: michielvha/helm-oci-publish-action@6d3b537c115fdb7e19e4e549d37c29e9eb5519d2 # v0.1.6
         with:
           chart-path: deployments/helm/debug-shell
           registry: ghcr.io/${{ github.repository_owner }}/charts
