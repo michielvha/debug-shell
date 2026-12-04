@@ -1,6 +1,6 @@
 # Minimal debug container for network and DNS troubleshooting
 # Based on Alpine Linux for minimal size and security
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25.0@sha256:c0842bd71f735671dfed8716632d34c9774e108e836aaae37b7109f30ad238e1
 
 # Install all required packages in a single layer for minimal image size
 # Using apk update and upgrade to ensure latest patched packages
