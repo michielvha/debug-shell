@@ -65,7 +65,7 @@ jobs:
           fetch-depth: 0  # Fetch all history for GitVersion
 
       - name: Tag with GitVersion
-        uses: michielvha/gitversion-tag-action@c404e130cd8075e7e78a5192e2355356bc25357c # v7.0.9
+        uses: michielvha/gitversion-tag-action@dd09a0658c2f067492a8e4a9d598f0fd824d5a93 # v7.0.10
         id: gitversion
         with:
           prefix: "v"
