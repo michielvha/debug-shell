@@ -282,9 +282,15 @@ Images are signed by both digest and tag. The digest signature is immutable; tag
 
 ## Release Versioning
 
-Both release workflows use the configuration bundled with the SHA-pinned
-`gitversion-tag-action`, without a repository-specific GitVersion file.
-Git tags use the `v` prefix; image and chart versions omit it.
+Container and Helm checks run before the shared version workflow tags the
+default branch with GitVersion. A stable tag such as `v0.6.21` starts one
+release workflow. It publishes and verifies the signed image, then sends the
+checked chart to the shared Helm release workflow. The image tag, chart
+version and chart `appVersion` all use `0.6.21` for that release.
+
+Push a stable tag to release a maintenance commit, or dispatch the Release
+Debug Shell workflow on an existing stable tag to retry it. Chart releases use
+`oci://ghcr.io/michielvha/charts/debug-shell`.
 
 ## Testing the Image
 
