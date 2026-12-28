@@ -283,10 +283,15 @@ Images are signed by both digest and tag. The digest signature is immutable; tag
 ## Release Versioning
 
 Container and Helm checks run before the shared version workflow tags the
-default branch with GitVersion. A stable tag such as `v0.6.21` starts one
-release workflow. It publishes and verifies the signed image, then sends the
-checked chart to the shared Helm release workflow. The image tag, chart
-version and chart `appVersion` all use `0.6.21` for that release.
+default branch with GitVersion. A stable tag such as `v0.6.22` starts one
+release workflow. The image tag, chart version and chart `appVersion` all use
+`0.6.22` for that release.
+
+The release keeps the pre-push image smoke test and Trivy gate for medium or
+higher findings. The shared Docker action scans the published image for high and
+critical vulnerabilities. It signs the release digest and attaches build
+provenance and an SPDX SBOM attestation. Helm publication requires the published
+image scan, signature verification and both attestation checks to pass.
 
 Push a stable tag to release a maintenance commit, or dispatch the Release
 Debug Shell workflow on an existing stable tag to retry it. Chart releases use
