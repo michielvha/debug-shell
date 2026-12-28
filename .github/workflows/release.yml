@@ -59,7 +59,8 @@ jobs:
         uses: michielvha/docker-release-action@066309e6b93a8304d96f6f301b9d972f5e43f6d7 # unreleased main snapshot
         with:
           registry: ghcr.io
-          username: ${{ github.actor }}
+          # The action also uses this input as the image namespace.
+          username: ${{ github.repository_owner }}
           password: ${{ github.token }}
           project: debug-shell
           version: ${{ needs.version.outputs.version }}
