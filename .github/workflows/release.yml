@@ -57,7 +57,7 @@ jobs:
 
       - name: Publish the image with the container security profile
         id: image
-        uses: michielvha/docker-release-action@2c0b846f2634ebd1f5e4b284cbcc8f831a71c5e7 # main
+        uses: michielvha/docker-release-action@2c0b846f2634ebd1f5e4b284cbcc8f831a71c5e7 # v2.0.1
         with:
           registry: ghcr.io
           # The action also uses this input as the image namespace.
