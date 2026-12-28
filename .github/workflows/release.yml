@@ -46,6 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
+      attestations: write
       contents: read
       id-token: write
       packages: write
@@ -54,9 +55,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build and push the container image
+      - name: Publish the image with the container security profile
         id: image
-        uses: michielvha/docker-release-action@066309e6b93a8304d96f6f301b9d972f5e43f6d7 # unreleased main snapshot
+        uses: michielvha/docker-release-action@2c0b846f2634ebd1f5e4b284cbcc8f831a71c5e7 # v2.0.1
         with:
           registry: ghcr.io
           # The action also uses this input as the image namespace.
@@ -66,18 +67,27 @@ jobs:
           version: ${{ needs.version.outputs.version }}
           platforms: linux/amd64,linux/arm64
           context: .
+          trivy-scan: 'true'
+          trivy-severity: 'HIGH,CRITICAL'
+          trivy-exit-code: '1'
+          cosign-sign: 'true'
+          sbom: 'true'
+          attest-provenance: 'true'
+          attest-sbom: 'true'
 
-      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-
-      - name: Sign and verify the image digest
+      - name: Verify the image signature and attestations
         shell: bash
         env:
-          IMAGE_REF: ghcr.io/${{ github.repository_owner }}/debug-shell@${{ steps.image.outputs.image-digest }}
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_REF: ghcr.io/${{ github.repository_owner }}/debug-shell@${{ steps.image.outputs.release-digest }}
           SIGNER: https://github.com/${{ github.workflow_ref }}
         run: |
-          cosign sign --yes "$IMAGE_REF"
           cosign verify --certificate-identity "$SIGNER" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com "$IMAGE_REF"
+          policy=(--repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+                  --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA")
+          gh attestation verify "oci://$IMAGE_REF" "${policy[@]}"
+          gh attestation verify "oci://$IMAGE_REF" "${policy[@]}" --predicate-type https://spdx.dev/Document/v2.3
 
   chart:
     needs: [version, container]
