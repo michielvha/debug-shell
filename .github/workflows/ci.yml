@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - '.gitignore'
+      - '.dockerignore'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  container:
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/container-ci.yml
+
+  chart:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/helm-ci.yml
+
+  version:
+    needs: [container, chart]
+    if: github.ref_type == 'branch' && vars.RELEASE_APP_CLIENT_ID != ''
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: vhco-pro/version-workflow/.github/workflows/version.yml@e144c992f527227f2b966ddb8393bdfeb44d23ce # v0.1.8
+    with:
+      preview-label: ''
+      release-app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

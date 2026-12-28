@@ -1,0 +1,28 @@
+name: Helm checks
+
+on:
+  pull_request:
+    paths:
+      - deployments/helm/**
+      - .github/workflows/**
+      - tests/helm-smoke.sh
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  chart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: vhco-pro/helm-ci-action@2a62cc2fe6a68b94761bd34d60f7d2dfffa391eb # v0.1.0
+        with:
+          chart-path: deployments/helm/debug-shell
+      - name: Test Helm profiles and deployment modes
+        shell: bash
+        run: bash tests/helm-smoke.sh
